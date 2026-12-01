@@ -1,5 +1,8 @@
 #!/bin/bash
 
+LEPTON_BIN_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)/bin"
+export PATH="${LEPTON_BIN_DIR}:${PATH}"
+
 export LD_PRELOAD=
 
 set -euo pipefail
