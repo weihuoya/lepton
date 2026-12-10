@@ -12,7 +12,7 @@ on:
       compat_tag:
         description: "Release tag holding compat_tool.tar.zst"
         required: false
-        default: compat-tool-latest
+        default: compat-tool
       dex2oat_tag:
         description: "公共 dex2oat 输入的 release tag；framework jar / ART apex 变化时才更新"
         required: false
@@ -35,7 +35,7 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends zstd coreutils
+          sudo apt-get install -y --no-install-recommends zstd coreutils jq
 
       - name: Download staging assets
         env:
@@ -125,8 +125,10 @@ jobs:
           STAGING: ${{ inputs.staging_tag }}
         run: |
           set -euo pipefail
-          BODY=$(printf 'Lepton Android 11 rootfs, assembled by CI.\n\n- staging: %s\n- source commit: %s\n- debug symbols: not published for this build\n' "$STAGING" "$GITHUB_SHA")
+          SOURCE_COMMIT=$(jq -r '.lepton_commit // empty' staging/build-manifest.json)
+          [ -n "$SOURCE_COMMIT" ] || SOURCE_COMMIT="$GITHUB_SHA"
+          BODY=$(printf 'Lepton Android 11 rootfs, assembled by CI.\n\n- staging: %s\n- source commit: %s\n- debug symbols: not published for this build\n' "$STAGING" "$SOURCE_COMMIT")
           gh release view "$FINAL" >/dev/null 2>&1 || \
-            gh release create "$FINAL" --title "Lepton Android 11 $FINAL" --notes "$BODY" --latest=false
+            gh release create "$FINAL" --title "Lepton Android 11 rootfs" --notes "$BODY" --latest
           gh release upload "$FINAL" publish/* --clobber
           gh release view "$FINAL" --json assets --jq '.assets[] | "\(.name) \(.size)"'

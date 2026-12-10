@@ -6,7 +6,7 @@ on:
       release_tag:
         description: "Release tag to attach compat_tool.tar.zst (created if missing)"
         required: true
-        default: compat-tool-latest
+        default: compat-tool
   # push 自动构建已取消；需要时手动触发 workflow_dispatch。
 
 permissions:
@@ -50,6 +50,6 @@ jobs:
         run: |
           set -euo pipefail
           gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --title "compat-tool $TAG" \
+            gh release create "$TAG" --title "Lepton compat tool" \
               --notes "compat_tool.tar.zst built from ${GITHUB_SHA}" --latest=false
           gh release upload "$TAG" compat_tool.tar.zst compat_tool.tar.zst.sha256 --clobber
