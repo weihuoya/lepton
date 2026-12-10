@@ -25,11 +25,14 @@ mkdir -p install
 pushd install
 
 cp ${PROJECT_DIR}/compat_tool/lepton .
+cp ${PROJECT_DIR}/compat_tool/lepton-rocknix .
+cp ${PROJECT_DIR}/compat_tool/net-setup.sh .
 
 # temp symlink
 ln -sf lepton fauxdroid
 
 cp -ra ${PROJECT_DIR}/compat_tool/toolmanifest.vdf .
+cp -ra ${PROJECT_DIR}/compat_tool/storage-native.conf .
 cp -ra ${PROJECT_DIR}/README.md .
 cp -ra ${PROJECT_DIR}/LICENSE.md .
 cp -ra ${PROJECT_DIR}/LICENSES .
@@ -49,6 +52,8 @@ mkdir -p liblepton/images/rootfs_overlay/vendor/bin
 install -m755 ${PROJECT_DIR}/compat_tool/liblepton/binderctl/bin/binderctl images/rootfs_overlay/vendor/bin/binderctl
 echo "${LEPTON_VERSION}" > version.txt
 
-tar --zstd -cf "${PROJECT_DIR}"/compat_tool.tar.zst .
+# Normalize ownership: ROCKNIX installs this tarball as root and rejects
+# trusted paths not owned by root.
+tar --zstd --owner=0 --group=0 -cf "${PROJECT_DIR}"/compat_tool.tar.zst .
 
 popd
