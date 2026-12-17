@@ -145,48 +145,54 @@ if [ "$?" = "0" ] && [ "$1" = "package" ] && { [ "$2" = "install" ] || [ "$2" = 
 
     local OBB_INNER_PATH="${APP_PATH}"
 
-    local HAD_OBB_DIR=false
-    if [[ -d "/data/steam_app/obb" ]]; then
-        OBB_INNER_PATH="${APP_PATH}/obb"
-        HAD_OBB_DIR=true
-        mkdir -p "${APP_PATH}"/obb
-    fi
+    # Dev containers (lepton.app_id unset) keep installed apps in /data/app, which
+    # lives in the persistent baked/data. Moving their files into the single
+    # /data/steam_app overlay would mix multiple apps and, since the bind mount
+    # over /data/app is lost on container restart, leave PackageManager with an
+    # empty install directory to delete as an invalid package on the next boot.
+    if [[ -n "${LEPTON_APP_ID}" ]]; then
+        local HAD_OBB_DIR=false
+        if [[ -d "/data/steam_app/obb" ]]; then
+            OBB_INNER_PATH="${APP_PATH}/obb"
+            HAD_OBB_DIR=true
+            mkdir -p "${APP_PATH}"/obb
+        fi
 
-    # Move everything to our overlay.
-    # /data/steam_app is a different mount, so mv copies. In the container of an
-    # app (lepton.app_id is only set there), its base.apk is the .apk the app was
-    # just installed from: the baked app data, including the upper layer of
-    # /data/steam_app, is cleared before installing it. So drop the package
-    # manager's identical copy (usually just a symlink to it, see the lepton patch
-    # "Link the app's .apk into the install session instead of copying it" in
-    # frameworks/base) instead of copying the whole .apk again. In a development
-    # container, it can be the base.apk of an app installed earlier.
-    local OWN_APK=false
-    if [[ -f /data/steam_app/base.apk ]] && [[ "${APP_ID}" == "${LEPTON_APP_ID}" ]]; then
-        OWN_APK=true
-        rm -f "${APP_PATH}/base.apk"
-    fi
-    if [[ -n "$(ls -A "${APP_PATH}")" ]]; then
-        mv "${APP_PATH}"/* /data/steam_app/
-    fi
+        # Move everything to our overlay.
+        # /data/steam_app is a different mount, so mv copies. In the container of an
+        # app (lepton.app_id is only set there), its base.apk is the .apk the app was
+        # just installed from: the baked app data, including the upper layer of
+        # /data/steam_app, is cleared before installing it. So drop the package
+        # manager's identical copy (usually just a symlink to it, see the lepton patch
+        # "Link the app's .apk into the install session instead of copying it" in
+        # frameworks/base) instead of copying the whole .apk again.
+        local OWN_APK=false
+        if [[ -f /data/steam_app/base.apk ]] && [[ "${APP_ID}" == "${LEPTON_APP_ID}" ]]; then
+            OWN_APK=true
+            rm -f "${APP_PATH}/base.apk"
+        fi
+        if [[ -n "$(ls -A "${APP_PATH}")" ]]; then
+            mv "${APP_PATH}"/* /data/steam_app/
+        fi
 
-    # Now that we know the pm path after installing the package, we can mount
-    # our dir where we expect it.
-    # unset PARENT_UID and PARENT_GID to avoid fstab parsing errors,
-    # due to being "shell" user.
-    PARENT_UID=0 PARENT_GID=0 /system/bin/mount -o rbind,rw "/data/steam_app" "${APP_PATH}"
+        # Now that we know the pm path after installing the package, we can mount
+        # our dir where we expect it.
+        # unset PARENT_UID and PARENT_GID to avoid fstab parsing errors,
+        # due to being "shell" user.
+        PARENT_UID=0 PARENT_GID=0 /system/bin/mount -o rbind,rw "/data/steam_app" "${APP_PATH}"
 
-    if [[ "${OWN_APK}" == "true" ]]; then
-        # Our `.apk` is mounted as /data/steam_app/base.apk (see setup_mounts), but like
-        # the obb dir below, Android 11 doesn't see that through the recursive mount
-        # above (only the empty file under it), so mount it here as well.
-        PARENT_UID=0 PARENT_GID=0 /system/bin/mount -o rbind "/data/steam_app/base.apk" "${APP_PATH}/base.apk"
-    fi
+        if [[ "${OWN_APK}" == "true" ]]; then
+            # Our `.apk` is mounted as /data/steam_app/base.apk (see setup_mounts), but like
+            # the obb dir below, Android 11 doesn't see that through the recursive mount
+            # above (only the empty file under it), so mount it here as well.
+            PARENT_UID=0 PARENT_GID=0 /system/bin/mount -o rbind "/data/steam_app/base.apk" "${APP_PATH}/base.apk"
+        fi
 
-    if [[ "${HAD_OBB_DIR}" == "true" ]]; then
-        # When using lepton start *.apk, we mount obb -> /data/steam_app/obb, but the above
-        # recursive mount doesn't seem to pick it up, so we mount it here:
-        PARENT_UID=0 PARENT_GID=0 /system/bin/mount -o rbind,rw "/data/steam_app/obb" "${APP_PATH}/obb"
+        if [[ "${HAD_OBB_DIR}" == "true" ]]; then
+            # When using lepton start *.apk, we mount obb -> /data/steam_app/obb, but the above
+            # recursive mount doesn't seem to pick it up, so we mount it here:
+            PARENT_UID=0 PARENT_GID=0 /system/bin/mount -o rbind,rw "/data/steam_app/obb" "${APP_PATH}/obb"
+        fi
     fi
 
     ln -s ${OBB_INNER_PATH} /data/media/0/Android/obb/${APP_ID}
