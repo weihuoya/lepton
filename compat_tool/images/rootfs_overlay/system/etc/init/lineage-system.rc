@@ -1,0 +1,22 @@
+# Overlaid by compat_tool on ROCKNIX/SM8550.
+# init's keychord watcher opens every new entry in /dev/input read-only.
+# hwcomposer creates /dev/input/wl_tablet_events (and other wl_* FIFOs) when
+# the host compositor exposes a tablet seat; opening a FIFO with no writer
+# blocks init forever, so class main (and installd) never starts.
+# The bugreport keychord is not needed on this device; drop it.
+#
+# LineageOS core functionality
+on init
+    export TERMINFO /system/etc/terminfo
+
+on post-fs-data
+    mkdir /cache/recovery 0770 system cache
+
+    # Change permissions on fsck log so it can be added to the dropbox
+    chown root log /dev/fscklogs/log
+    chmod 0640 /dev/fscklogs/log
+
+# bugreport is triggered by holding down volume down, volume up and power
+service bugreport /system/bin/dumpstate -d -p -z
+    oneshot
+    disabled

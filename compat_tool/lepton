@@ -1,5 +1,8 @@
 #!/bin/bash
 
+LEPTON_BIN_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)/bin"
+export PATH="${LEPTON_BIN_DIR}:${PATH}"
+
 export LD_PRELOAD=
 
 set -euo pipefail
@@ -41,7 +44,7 @@ fi
 # or whatnot, so we actually need to _restart_ it if we don't see `catatonit` underneath it.
 # We ignore errors here as we'll cleanup catatonit running under the reaper at teardown.
 CATATONIT_PID="$(pgrep -o catatonit 2>/dev/null || true)"
-if systemctl --user is-system-running >/dev/null && [[ -z "${CATATONIT_PID}" ]]; then
+if systemctl --user is-system-running >/dev/null 2>&1 && [[ -z "${CATATONIT_PID}" ]]; then
     podman system migrate 2>/dev/null || true
     # If it's not, let's start podman.service if it's not already running.  This should get catatonit
     # going, which should settle us from here on out.
