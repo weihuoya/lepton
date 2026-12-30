@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- Override WayDroid lineage-18.1 defaults (Mesa 26.0.8, libdrm 2.4.131) with forks
+       carrying Mesa 26.2.4 (remaining WayDroid Android fixes rebased on top) and
+       libdrm 2.4.134 (upstream tree on top of the identical WayDroid 2.4.131 base). -->
+  <remove-project name="WayDroid/android_external_mesa3d" />
+  <project path="external/mesa" name="weihuoya/android_external_mesa3d" remote="ghub" revision="64e43e747f9802f497a6744f1edc4eb62a202d1d" upstream="refs/heads/lineage-18.1-mesa-26.2.4" />
+
+  <remove-project name="WayDroid/android_external_libdrm" />
+  <project path="external/libdrm" name="weihuoya/android_external_libdrm" remote="ghub" revision="a27f84029983948bb8e8bf524bb5ed28cbef3768" upstream="refs/heads/lineage-18.1-libdrm-2.4.134" />
+</manifest>

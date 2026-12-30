@@ -148,7 +148,6 @@
   <extend-project name="WayDroid/android_external_libsndfile" path="external/libsndfile" revision="a98ebd6db43760db0130997e3b0141e00222d582" upstream="refs/heads/lineage-17.1" />
   <extend-project name="WayDroid/android_external_minigbm" path="external/minigbm" revision="e5a7769a4892cd1b6c61c56a8bedfc9b93584704" upstream="refs/heads/lineage-18.1" />
   <extend-project name="WayDroid/android_external_pulseaudio" path="external/pulseaudio" revision="c680b1eec38d618062c0e903cbeacda37297a0b2" upstream="refs/heads/lineage-17.1" />
-  <extend-project name="WayDroid/android_external_mesa3d" path="external/mesa" revision="a6685db972baaa1484b91bffdd9e9dc07942fd9f" upstream="refs/heads/lineage-18.1" />
   <extend-project name="LineageOS/android_system_vold" path="system/vold" revision="85ffd688e91103bdfad15353bc807d1133def876" upstream="refs/heads/lineage-18.1" />
   <extend-project name="WayDroid/android_packages_apps_WaydroidUpdater" path="packages/apps/WaydroidUpdater" revision="551f440d80d20b3d203fb1f553ab152efe0fc429" upstream="refs/heads/lineage-18.1" />
   <extend-project name="WayDroid/android_vendor_waydroid" path="vendor/extra" revision="e2619850d7bfd9bf88d2c8a927ea221f6deb9bd7" upstream="refs/heads/lineage-18.1" />
@@ -156,5 +155,4 @@
   <extend-project name="WayDroid/android_hardware_waydroid" path="hardware/waydroid" revision="f5111ae8a5f0133fd1d54165cf906499073a39c2" upstream="refs/heads/lineage-18.1" />
   <extend-project name="WayDroid/android_prebuilts_mesa-tools" path="prebuilts/mesa-tools" revision="b5de4e0af2f1e76b53b000fb70c18f1757c7e28f" upstream="refs/heads/main" />
   <extend-project name="WayDroid/android_prebuilts_vndk_v29" path="prebuilts/vndk/v29" revision="49d609027aa69c026b1a97c14cb72efcca860d70" upstream="refs/heads/lineage-18.1" />
-  <extend-project name="WayDroid/android_external_libdrm" path="external/libdrm" revision="6bfcfc725fbe0ece0918535556d61ee567b1ffff" upstream="refs/heads/lineage-18.1" />
 </manifest>
